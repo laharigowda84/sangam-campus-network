@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar, post_card, relation_button %}
+{% block title %}Feed{% endblock %}
+{% block content %}
+<section class="page">
+  <div class="container feed-layout">
+
+    <!-- Centre: connections row, write a post, the feed -->
+    <div class="main-col feed-col">
+
+      <!-- My connections (my adjacency list), shown as a row of rings -->
+      {% if connections %}
+        <div class="stories">
+          {% for u in connections %}
+            <a href="/profile/{{ u.username }}" class="story">
+              <span class="ring"><span class="avatar avatar-story tone-{{ u.username|tone }}">{{ u.name|initials }}</span></span>
+              <span class="story-name">{{ u.username }}</span>
+            </a>
+          {% endfor %}
+          <span class="dsa dsa-tag story-tag">graph["{{ me.username }}"]</span>
+        </div>
+      {% endif %}
+
+      <!-- enctype="multipart/form-data" is needed so the form can send a picture file -->
+      <form action="/post" method="post" enctype="multipart/form-data" class="panel composer" id="create">
+        {{ avatar(me) }}
+        <div class="composer-body">
+          <textarea name="text" rows="2" placeholder="Share a project or a technical idea..."></textarea>
+          <img id="image-preview" class="image-preview" alt="" hidden>
+          <div class="composer-bar">
+            <label class="attach">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8"/></svg>
+              <span id="image-name">Add picture</span>
+              <input type="file" name="image" id="image-input" accept=".png,.jpg,.jpeg,.gif,.webp" hidden>
+            </label>
+            <button class="btn btn-primary btn-sm">Share</button>
+          </div>
+        </div>
+      </form>
+
+      <p class="dsa dsa-note">Feed = my posts + my connections' posts, sorted newest first with our own <b>merge sort</b>, O(n log n).</p>
+
+      {% for post in posts %}
+        {{ post_card(post, user_of(post.author), comment_counts[post.id], me) }}
+      {% else %}
+        <div class="panel empty-state">
+          <h3>Your feed is quiet</h3>
+          <p class="muted">Connect with classmates to see their posts here.</p>
+          <a href="/network" class="btn btn-primary btn-sm">Find people</a>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Right: me, trending, people you may know -->
+    <aside class="side feed-side">
+      <div class="me-row">
+        {{ avatar(me, "avatar-lg") }}
+        <div class="people-info">
+          <a href="/profile/{{ me.username }}">{{ me.username }}</a>
+          <span>{{ me.name }} · {{ me.programme }}</span>
+        </div>
+        <a href="/network" class="link-sm">{{ pending_count }} {{ "request" if pending_count == 1 else "requests" }}</a>
+      </div>
+
+      <div class="side-block">
+        <div class="side-head">
+          <h3>Trending in your network</h3>
+          <span class="dsa dsa-tag">Max-heap</span>
+        </div>
+        <ol class="trending">
+          {% for t in trending %}
+            <li>
+              <a href="/post/{{ t.post.id }}" class="trend-card">
+                <span class="rank">{{ loop.index }}</span>
+                <span class="trend-body">
+                  <b>{{ t.post.text if t.post.text else "Shared a picture" }}</b>
+                  <em>{{ user_of(t.post.author).username }} · {{ t.post.likes|length }} {{ "like" if t.post.likes|length == 1 else "likes" }} · {{ comment_counts_all[t.post.id] }} {{ "comment" if comment_counts_all[t.post.id] == 1 else "comments" }}<span class="dsa"> · score {{ t.score }}</span></em>
+                </span>
+              </a>
+            </li>
+          {% else %}
+            <li class="muted small">Nothing trending yet. Like or comment on your connections' posts.</li>
+          {% endfor %}
+        </ol>
+      </div>
+
+      <div class="side-block">
+        <div class="side-head">
+          <h3>Suggested for you</h3>
+          <a href="/network" class="link-sm">See all</a>
+        </div>
+        <ul class="people-list">
+          {% for s in suggestions %}
+            <li>
+              {{ avatar(s.user) }}
+              <div class="people-info">
+                <a href="/profile/{{ s.user.username }}">{{ s.user.username }}</a>
+                <span>{% if s.mutual > 0 %}{{ s.mutual }} mutual{% else %}{{ s.user.programme }}{% endif %}</span>
+              </div>
+              {{ relation_button(s.user, s.relation) }}
+            </li>
+          {% else %}
+            <li class="muted">No suggestions yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </aside>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/composer.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar, post_card %}
+{% block title %}{{ person.name }}{% endblock %}
+{% block content %}
+<section class="page">
+  <div class="container layout-2">
+
+    <div class="main-col">
+      <!-- Profile header -->
+      <div class="panel profile-head">
+        <div class="profile-banner"></div>
+        <div class="profile-body">
+          {{ avatar(person, "avatar-xl") }}
+          <div class="profile-title">
+            <h1>{{ person.name }}
+              {% if degree %}<span class="badge badge-amber" title="Degree of connection (BFS)">{{ degree }}</span>{% endif %}
+            </h1>
+            <p class="muted">@{{ person.username }} · {{ person.programme }} · Year {{ person.year }}</p>
+            <p class="muted">{{ connection_count }} {{ "connection" if connection_count == 1 else "connections" }}</p>
+          </div>
+
+          <!-- Buttons depend on how I relate to this person -->
+          <div class="profile-actions">
+            {% if relation == "self" %}
+              <a href="/profile/edit" class="btn btn-outline btn-sm">Edit profile</a>
+              <a href="/logout" class="btn btn-soft btn-sm only-phone">Log out</a>
+            {% elif relation == "none" %}
+              <form action="/connect/{{ person.username }}" method="post"><button class="btn btn-primary btn-sm">Connect</button></form>
+            {% elif relation == "sent" %}
+              <form action="/cancel/{{ person.username }}" method="post"><button class="btn btn-soft btn-sm">Cancel request</button></form>
+            {% elif relation == "received" %}
+              <form action="/accept/{{ person.username }}" method="post"><button class="btn btn-amber btn-sm">Accept</button></form>
+              <form action="/reject/{{ person.username }}" method="post"><button class="btn btn-soft btn-sm">Reject</button></form>
+            {% elif relation == "connected" %}
+              <span class="pill pill-teal">Connected</span>
+              <form action="/remove/{{ person.username }}" method="post"><button class="btn btn-soft btn-sm">Remove</button></form>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if person.bio %}<p class="profile-bio">{{ person.bio }}</p>{% endif %}
+        {% if person.skills %}
+          <div class="skills">
+            {% for s in person.skills %}<span class="chip">{{ s }}</span>{% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Posts -->
+      <h2 class="section-title">Posts</h2>
+      {% for post in posts %}
+        {{ post_card(post, person, comment_counts[post.id], me) }}
+      {% else %}
+        <div class="panel empty-state"><p class="muted">No posts yet.</p></div>
+      {% endfor %}
+    </div>
+
+    <aside class="side">
+      <!-- BFS chain -->
+      {% if relation != "self" %}
+      <div class="panel">
+        <div class="panel-head">
+          <h3>How you're connected</h3>
+          <span class="dsa-tag">BFS</span>
+        </div>
+        {% if chain %}
+          <ol class="chain">
+            {% for u in chain %}
+              <li class="{% if loop.first %}chain-start{% elif loop.last %}chain-end{% else %}chain-mid{% endif %}">
+                {{ avatar(u, "avatar-sm") }}
+                <a href="/profile/{{ u.username }}">{{ "You" if loop.first else u.name }}</a>
+                {% if not loop.first %}<span class="hop dsa">hop {{ loop.index0 }}</span>{% endif %}
+              </li>
+            {% endfor %}
+          </ol>
+          <p class="note dsa">BFS explored the network level by level and reached {{ person.name.split()[0] }} in {{ chain|length - 1 }} {{ "hop" if chain|length == 2 else "hops" }}, the fewest possible.</p>
+        {% else %}
+          <p class="muted">No chain of connections links you yet.<span class="dsa"> BFS searched every reachable student and did not find {{ person.name.split()[0] }}.</span></p>
+        {% endif %}
+      </div>
+
+      <!-- Mutual connections -->
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Mutual connections</h3>
+          <span class="count-pill">{{ mutual|length }}</span>
+        </div>
+        {% if mutual %}
+          <ul class="people-list">
+            {% for u in mutual %}
+              <li>{{ avatar(u) }}<div class="people-info"><a href="/profile/{{ u.username }}">{{ u.name }}</a><span>{{ u.programme }}</span></div></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="muted">No mutual connections.</p>
+        {% endif %}
+      </div>
+      {% endif %}
+    </aside>
+
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar, relation_button %}
+{% block title %}My network{% endblock %}
+{% block content %}
+<section class="page">
+  <div class="container">
+    <div class="page-head">
+      <h1>My network</h1>
+      <p class="muted">Requests, connections and people you may know.<span class="dsa"> Requests wait in a queue; connections live in your adjacency list.</span></p>
+    </div>
+
+    <!-- Pending requests shown as a queue: FRONT on the left, REAR on the right -->
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Requests received <span class="count-pill">{{ pending|length }}</span></h3>
+        <span class="dsa-tag">Queue · FIFO</span>
+      </div>
+      {% if pending %}
+        <div class="queue">
+          <span class="queue-label dsa">FRONT<br><small>oldest</small></span>
+          <div class="queue-items">
+            {% for u in pending %}
+              <div class="queue-item">
+                {{ avatar(u) }}
+                <a href="/profile/{{ u.username }}">{{ u.name }}</a>
+                <span class="muted small">{{ u.programme }}</span>
+                <div class="queue-actions">
+                  <form action="/accept/{{ u.username }}" method="post"><button class="btn btn-primary btn-sm">Accept</button></form>
+                  <form action="/reject/{{ u.username }}" method="post"><button class="btn btn-soft btn-sm">Reject</button></form>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+          <span class="queue-label dsa">REAR<br><small>newest</small></span>
+        </div>
+      {% else %}
+        <p class="muted">No pending requests.<span class="dsa"> The queue is empty.</span></p>
+      {% endif %}
+    </div>
+
+    <div class="grid-2">
+      <!-- My connections = my adjacency list -->
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Connections <span class="count-pill">{{ connections|length }}</span></h3>
+          <span class="dsa-tag">Adjacency list</span>
+        </div>
+        <code class="adj dsa">graph["{{ me.username }}"] = [{% for u in connections %}"{{ u.username }}"{% if not loop.last %}, {% endif %}{% endfor %}]</code>
+        <ul class="people-list">
+          {% for u in connections %}
+            <li>
+              {{ avatar(u) }}
+              <div class="people-info"><a href="/profile/{{ u.username }}">{{ u.name }}</a><span>{{ u.programme }}</span></div>
+              <form action="/remove/{{ u.username }}" method="post"><button class="btn btn-soft btn-sm">Remove</button></form>
+            </li>
+          {% else %}
+            <li class="muted">No connections yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- Requests I sent -->
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Requests sent <span class="count-pill">{{ sent|length }}</span></h3>
+          <span class="dsa-tag">Directed edges</span>
+        </div>
+        <ul class="people-list">
+          {% for u in sent %}
+            <li>
+              {{ avatar(u) }}
+              <div class="people-info"><a href="/profile/{{ u.username }}">{{ u.name }}</a><span>waiting for reply</span></div>
+              <form action="/cancel/{{ u.username }}" method="post"><button class="btn btn-soft btn-sm">Cancel</button></form>
+            </li>
+          {% else %}
+            <li class="muted">No requests waiting.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <!-- People you may know -->
+    <div class="panel">
+      <div class="panel-head">
+        <h3>People you may know</h3>
+        <span class="dsa-tag">Friends of friends · Merge sort</span>
+      </div>
+      <div class="suggest-grid">
+        {% for s in suggestions %}
+          <div class="suggest-card">
+            {{ avatar(s.user, "avatar-lg") }}
+            <a href="/profile/{{ s.user.username }}" class="suggest-name">{{ s.user.name }}</a>
+            <span class="muted small">{{ s.user.programme }}</span>
+            <span class="mutual-meter">
+              <b style="width: {{ (s.mutual * 25) if s.mutual < 4 else 100 }}%"></b>
+            </span>
+            <span class="small">{{ s.mutual }} mutual {{ "connection" if s.mutual == 1 else "connections" }}</span>
+            {{ relation_button(s.user, s.relation) }}
+          </div>
+        {% else %}
+          <p class="muted">No suggestions right now.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

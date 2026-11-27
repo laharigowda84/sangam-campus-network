@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar, relation_button %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<section class="page">
+  <div class="container layout-2 search-layout">
+    <div class="main-col">
+      <div class="page-head">
+        <h1>Search</h1>
+      </div>
+
+      <!-- The big search box on this page. It sends ?q=... to /search when you press Enter,
+           and shows live suggestions while you type (search.js). -->
+      <form class="nav-search page-search" action="/search" method="get" autocomplete="off">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="text" name="q" class="search-input" placeholder="Search by name or username" value="{{ query }}" {% if not query %}autofocus{% endif %}>
+        <button class="btn btn-primary btn-sm">Search</button>
+        <ul class="suggest-list"></ul>
+      </form>
+
+      {% if query %}
+        <p class="muted results-count">{{ results|length }} {{ "student" if results|length == 1 else "students" }} found for "{{ query }}"</p>
+      {% endif %}
+
+      {% for r in results %}
+        <div class="panel result-row">
+          {{ avatar(r.user, "avatar-lg") }}
+          <div class="people-info">
+            <a href="/profile/{{ r.user.username }}" class="result-name">{{ r.user.name }}
+              {% if r.degree %}<span class="badge badge-amber badge-sm">{{ r.degree }}</span>{% endif %}
+            </a>
+            <span>@{{ r.user.username }} · {{ r.user.programme }}</span>
+            {% if r.user.skills %}
+              <div class="skills skills-sm">{% for s in r.user.skills %}<span class="chip">{{ s }}</span>{% endfor %}</div>
+            {% endif %}
+          </div>
+          {{ relation_button(r.user, r.relation) }}
+        </div>
+      {% else %}
+        <div class="panel empty-state">
+          <p class="muted">{% if query %}No student's name or username starts with "{{ query }}".{% else %}Start typing a name, for example "ka" or "riya".{% endif %}</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    <aside class="side dsa">
+      <div class="panel">
+        <div class="panel-head"><h3>How search works</h3><span class="dsa-tag">Binary search</span></div>
+        <p class="small">Every name and username is kept in one <b>sorted list</b> of {{ index_size }} keys.</p>
+        {% if query %}
+          <p class="small">Binary search halved that list until it landed on <b>position {{ position }}</b>, the first key ≥ "{{ query|lower }}". Then it read forward while keys still started with your text.</p>
+        {% endif %}
+        <p class="note">Time: O(log n + k), where k is the number of matches. A linear search would check all {{ index_size }} keys.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

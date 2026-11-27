@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block title %}Communities{% endblock %}
+{% block content %}
+<section class="page">
+  <div class="container">
+    <div class="page-head">
+      <h1>Communities</h1>
+      <p class="muted">Groups of students linked through some chain of connections.<span class="dsa"> Found with Depth First Search.</span></p>
+    </div>
+
+    <!-- Network map: drawn by static/js/graph-map.js from the real adjacency lists -->
+    <div class="panel map-panel">
+      <div class="panel-head">
+        <h3>Campus network map</h3>
+        <span class="dsa-tag">Graph · DFS colours each group</span>
+      </div>
+      <svg id="graph-map" viewBox="0 0 800 440" role="img" aria-label="Network map of all students"></svg>
+      <p class="note">Each circle is a student and each line is a connection<span class="dsa"> (nodes and edges of the graph)</span>. Colours show each community, and your circle has a white ring.</p>
+    </div>
+
+    <div class="community-grid">
+      {% for c in cards %}
+        <div class="panel community-card {% if c.mine %}community-mine{% endif %}">
+          <div class="community-top">
+            <span class="community-dot group-{{ (c.number - 1) % 6 }}"></span>
+            <h3>Community {{ c.number }}</h3>
+            {% if c.mine %}<span class="pill pill-teal">You're here</span>{% endif %}
+          </div>
+          <p class="muted small">{{ c.members|length }} students<span class="dsa"> · DFS order shown</span></p>
+          <ol class="dfs-order">
+            {% for u in c.members %}
+              <li>
+                <span class="order dsa">{{ loop.index }}</span>
+                {{ avatar(u, "avatar-sm") }}
+                <a href="/profile/{{ u.username }}">{{ u.name }}</a>
+              </li>
+            {% endfor %}
+          </ol>
+        </div>
+      {% else %}
+        <div class="panel empty-state"><p class="muted">No communities yet. Communities appear when two or more students connect.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<!-- Hand the graph data to JavaScript as JSON -->
+<script id="map-data" type="application/json">{{ map_data|tojson }}</script>
+<script src="{{ url_for('static', filename='js/graph-map.js') }}"></script>
+{% endblock %}

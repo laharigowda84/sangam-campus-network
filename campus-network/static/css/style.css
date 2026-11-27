@@ -1,0 +1,298 @@
+/* =========================================================
+   style.css - the overall look of Sangam (dark, photo-first theme)
+   Sections:
+     1. Design tokens (colours, fonts, sizes) as CSS variables
+     2. Base rules (body, links, container)
+     3. Buttons, avatars, badges
+     4. The app shell: side menu on desktop, top bar + bottom tabs on phones
+     5. Live search box and its dropdown
+     6. Login and sign-up pages
+     7. The "DSA view" switch
+     8. Responsive rules
+   ========================================================= */
+
+/* ---------- 1. Design tokens ----------
+   Defining colours once keeps every page consistent:
+   changing one value here restyles the whole site. */
+:root {
+  --bg: #0f0f14;            /* page background */
+  --card: #17171f;          /* panels and cards */
+  --card-2: #1f1f29;        /* inputs, hover, inner boxes */
+  --line: #2a2a35;          /* thin borders */
+  --text: #f2f2f5;          /* main text and headings */
+  --text-soft: #c9c9d3;     /* body text */
+  --muted: #8e8e9a;         /* secondary text */
+
+  --pink: #dd2a7b;          /* main brand colour */
+  --orange: #f58529;
+  --purple: #8134af;
+  --blue: #4cb5f9;          /* links such as "Connect" and "See all" */
+  --gold: #f7b733;
+  --red: #ff3040;           /* likes and badges */
+  --brand-gradient: linear-gradient(45deg, #f58529 0%, #dd2a7b 50%, #8134af 100%);
+
+  /* older names still used in app.css */
+  --ink: var(--text);
+  --ink-soft: var(--text-soft);
+  --paper: var(--card-2);
+  --teal: var(--pink);
+  --teal-dark: #ff5c9d;
+  --teal-soft: rgba(221, 42, 123, 0.16);
+  --amber: var(--orange);
+  --amber-soft: rgba(245, 133, 41, 0.16);
+  --violet: #b57bff;
+  --violet-soft: rgba(129, 52, 175, 0.22);
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --side-w: 244px;
+
+  --font-head: "Poppins", system-ui, sans-serif;
+  --font-body: "Poppins", system-ui, sans-serif;
+}
+
+/* ---------- 2. Base ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  color: var(--text-soft);
+  background: var(--bg);
+  line-height: 1.55;
+}
+
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, h4 { font-family: var(--font-head); color: var(--text); line-height: 1.2; font-weight: 600; }
+code { font-family: ui-monospace, Menlo, monospace; font-size: 0.92em; }
+
+.container { width: 100%; max-width: 1020px; margin: 0 auto; padding: 0 24px; }
+
+/* ---------- 3. Buttons, avatars, badges ---------- */
+.btn {
+  display: inline-block;
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-family: inherit; font-weight: 600; font-size: 14px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: filter 0.15s, background 0.15s, transform 0.15s;
+}
+.btn:hover { filter: brightness(1.12); }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: #0095f6; color: #fff; }               /* the familiar blue action button */
+.btn-outline { border-color: var(--line); color: var(--text); background: var(--card-2); }
+.btn-soft { background: var(--card-2); color: var(--text); border-color: var(--line); }
+.btn-amber { background: var(--brand-gradient); color: #fff; }
+.btn-sm { padding: 6px 14px; font-size: 13px; }
+.btn-block { width: 100%; padding: 11px; }
+
+.avatar {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 40px; height: 40px; border-radius: 50%;
+  font-weight: 600; font-size: 14px; color: #fff;
+}
+.avatar-sm { width: 30px; height: 30px; font-size: 11.5px; }
+.avatar-lg { width: 52px; height: 52px; font-size: 18px; }
+.avatar-xl { width: 128px; height: 128px; font-size: 42px; }
+.avatar-nav { width: 26px; height: 26px; font-size: 10.5px; }
+/* Five avatar colours, chosen by our own hash function (tone 0-4) */
+.tone-0 { background: #2c6e63; }
+.tone-1 { background: #b9770e; }
+.tone-2 { background: #7d3c98; }
+.tone-3 { background: #a93a4f; }
+.tone-4 { background: #2e86c1; }
+
+.badge { font-weight: 700; font-size: 12px; padding: 3px 9px; border-radius: 8px; }
+.badge-amber { background: var(--brand-gradient); color: #fff; }
+
+/* The brand name, written in the gradient colours */
+.brand {
+  display: inline-block;
+  font-family: var(--font-head); font-weight: 700; font-size: 26px;
+  background: var(--brand-gradient);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.brand-lg { font-size: 40px; margin-bottom: 6px; }
+
+/* ---------- 4. App shell ---------- */
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 50;
+  width: var(--side-w);
+  display: flex; flex-direction: column; gap: 18px;
+  padding: 26px 14px 20px;
+  border-right: 1px solid var(--line);
+  background: var(--bg);
+}
+.sidebar .brand { margin: 0 10px 4px; }
+.logged-in .shell { margin-left: var(--side-w); }
+
+.side-nav { display: flex; flex-direction: column; gap: 2px; }
+.side-nav a, .side-link {
+  position: relative;
+  display: flex; align-items: center; gap: 14px;
+  padding: 11px 12px; border-radius: 10px;
+  font-size: 15px; color: var(--text-soft);
+  transition: background 0.15s;
+}
+.side-nav a:hover, .side-link:hover { background: var(--card-2); color: var(--text); }
+.side-nav a.active { color: var(--text); font-weight: 600; background: var(--card); }
+.side-nav svg, .side-link svg {
+  width: 24px; height: 24px; flex-shrink: 0;
+  fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+}
+.side-nav a.active svg { stroke-width: 2.4; }
+.side-nav .avatar-nav { margin: 0 -1px; }
+.count {
+  margin-left: auto;
+  font-style: normal; font-size: 11px; font-weight: 700;
+  background: var(--red); color: #fff;
+  min-width: 20px; height: 20px; border-radius: 10px; padding: 0 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.count-soft { background: var(--card-2); color: var(--muted); border: 1px solid var(--line); }
+.side-bottom { margin-top: auto; display: flex; flex-direction: column; gap: 2px; }
+
+.flash {
+  margin-top: 16px; background: rgba(255, 48, 64, 0.12); color: #ff9aa2;
+  border: 1px solid rgba(255, 48, 64, 0.35); border-radius: 10px; padding: 10px 14px; font-size: 14px;
+}
+
+/* ---------- 5. Live search ---------- */
+.nav-search { position: relative; }
+.nav-search > svg {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  width: 17px; height: 17px; fill: none; stroke: var(--muted); stroke-width: 2;
+}
+.nav-search input {
+  width: 100%; height: 40px; padding: 0 12px 0 36px;
+  border-radius: 10px; border: 1px solid transparent; background: var(--card-2);
+  font: inherit; font-size: 14px; color: var(--text);
+}
+.nav-search input::placeholder { color: var(--muted); }
+.nav-search input:focus { outline: none; border-color: var(--line); background: var(--card); }
+
+/* Dropdown filled by search.js with the binary-search results */
+.suggest-list {
+  display: none;
+  position: absolute; top: 46px; left: 0; width: 280px;
+  list-style: none; background: var(--card);
+  border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg);
+  padding: 6px; z-index: 60;
+}
+.suggest-list.open { display: block; }
+.suggest-list a { display: block; padding: 8px 10px; border-radius: 8px; }
+.suggest-list a:hover { background: var(--card-2); }
+.suggest-list b { display: block; color: var(--text); font-size: 14px; font-weight: 600; }
+.suggest-list span { font-size: 12.5px; color: var(--muted); }
+.suggest-list .none { padding: 10px; font-size: 14px; color: var(--muted); }
+
+/* ---------- 6. Login and sign-up ---------- */
+.auth { min-height: 100vh; display: flex; justify-content: center; align-items: center; gap: 48px; padding: 40px 20px; }
+.auth-card {
+  width: 100%; max-width: 380px; text-align: center;
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 36px 32px;
+}
+.auth-card-wide { max-width: 600px; text-align: left; }
+.auth-card-wide .brand { display: block; text-align: center; }
+.auth-card h1 { font-size: 22px; margin: 6px 0 4px; }
+.auth-side { max-width: 380px; display: flex; flex-direction: column; gap: 12px; }
+.auth-side h2 { font-size: 26px; }
+.auth-side .dsa { font-size: 13px; color: var(--muted); }
+
+.auth-visual { position: relative; margin-bottom: 40px; }
+.mock-post { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px; width: 300px; }
+.mock-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--text); }
+.mock-head .avatar { width: 30px; height: 30px; font-size: 11px; }
+.mock-image {
+  height: 220px; border-radius: 10px; display: flex; align-items: flex-end; padding: 16px;
+  background: linear-gradient(160deg, #3a1c71, #d76d77, #ffaf7b);
+  color: #fff; font-weight: 700; font-size: 20px;
+}
+.mock-post p { margin-top: 10px; font-size: 13px; color: var(--text); }
+.mock-chain {
+  position: absolute; right: -70px; bottom: -22px;
+  background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
+  padding: 10px 14px; display: grid; grid-template-columns: auto auto; gap: 2px 12px; align-items: center;
+}
+.mock-chain small { color: var(--muted); font-size: 11.5px; grid-column: 1; }
+.mock-chain p { color: var(--text); font-weight: 600; font-size: 13px; grid-column: 1; }
+.mock-chain .badge { grid-column: 2; grid-row: 1 / span 2; }
+
+.form { display: flex; flex-direction: column; gap: 14px; margin-top: 22px; text-align: left; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.span-2 { grid-column: span 2; }
+.form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-soft); }
+.form label small { font-weight: 400; color: var(--muted); }
+.form input, .form textarea, .form select {
+  font: inherit; font-size: 14.5px; color: var(--text);
+  padding: 11px 13px; border-radius: 10px; border: 1px solid var(--line); background: var(--card-2);
+}
+.form input:focus, .form textarea:focus, .form select:focus { outline: none; border-color: #555565; }
+.auth-switch { margin-top: 18px; font-size: 14px; text-align: center; }
+.auth-switch a { color: var(--blue); font-weight: 600; }
+.hint { margin-top: 10px; font-size: 12.5px; text-align: center; color: var(--muted); }
+.hint code { color: var(--text); }
+
+/* ---------- 7. DSA view switch ----------
+   Anything with class "dsa" is hidden until the switch is on. */
+.dsa { display: none !important; }
+html.dsa-on .dsa { display: revert !important; }
+html.dsa-on span.dsa, html.dsa-on em.dsa { display: inline !important; }
+html.dsa-on .dsa-tag.dsa, html.dsa-on code.dsa { display: inline-block !important; }
+html.dsa-on .count.dsa { display: inline-flex !important; }
+
+.dsa-toggle {
+  position: fixed; right: 18px; bottom: 18px; z-index: 70;
+  display: inline-flex; align-items: center; gap: 8px;
+  font: inherit; font-size: 12.5px; font-weight: 600; color: var(--text-soft);
+  background: var(--card-2); border: 1px solid var(--line); border-radius: 999px;
+  padding: 8px 14px; cursor: pointer; box-shadow: var(--shadow);
+}
+.dsa-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dsa-toggle[aria-pressed="true"] { background: var(--brand-gradient); color: #fff; border-color: transparent; }
+
+/* ---------- 8. Responsive ----------
+   Laptop (<= 1200px): the side menu shrinks to icons only.
+   Phone (<= 760px): a top bar with the logo and search, and tabs at the bottom. */
+@media (max-width: 1200px) {
+  :root { --side-w: 76px; }
+  .sidebar { align-items: center; padding: 24px 10px; }
+  .sidebar .brand { font-size: 22px; margin: 0; width: 34px; overflow: hidden; }
+  .sidebar .nav-search { display: none; }
+  .side-nav a span:not(.avatar), .side-link span { display: none; }
+  .side-nav a, .side-link { justify-content: center; padding: 12px; }
+  .count { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; font-size: 10px; }
+}
+
+@media (max-width: 760px) {
+  .container { padding: 0 14px; }
+  .logged-in .shell { margin-left: 0; padding-top: 58px; padding-bottom: 66px; }
+  .sidebar {
+    top: 0; bottom: auto; left: 0; right: 0; width: auto; height: 58px;
+    flex-direction: row; align-items: center; gap: 12px;
+    padding: 0 14px; border-right: none; border-bottom: 1px solid var(--line);
+  }
+  .sidebar .brand { width: auto; font-size: 22px; }
+  .sidebar .nav-search { display: block; flex: 1; min-width: 0; }
+  .suggest-list { width: auto; right: 0; }
+  .side-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 58px;
+    flex-direction: row; justify-content: space-around; align-items: center;
+    background: var(--bg); border-top: 1px solid var(--line);
+  }
+  .side-nav a { padding: 10px; background: none !important; }
+  .side-nav .only-desktop { display: none; }
+  .side-bottom { margin: 0; flex-direction: row; }
+  .side-bottom a:last-child { display: none; }      /* log out lives on the profile page on phones */
+  .side-link { padding: 8px; }
+  html .sidebar .side-link .count { display: none !important; }
+  .dsa-toggle { bottom: 70px; right: 12px; padding: 7px 11px; }
+  .auth { flex-direction: column; gap: 24px; min-height: auto; }
+  .auth-side { display: none; }
+  .form-grid { grid-template-columns: 1fr; }
+  .span-2 { grid-column: span 1; }
+  .auth-card { padding: 28px 22px; }
+}

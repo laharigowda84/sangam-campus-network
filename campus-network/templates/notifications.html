@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<section class="page">
+  <div class="container layout-narrow">
+    <div class="page-head page-head-row">
+      <div>
+        <h1>Notifications</h1>
+        <p class="muted">Requests, likes and replies, oldest first.<span class="dsa"> They wait in a queue in the order they arrived.</span></p>
+      </div>
+      {% if items %}
+        <form action="/notifications/clear" method="post">
+          <button class="btn btn-outline btn-sm">Mark all read<span class="dsa"> (dequeue all)</span></button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Activity <span class="count-pill">{{ items|length }}</span></h3>
+        <span class="dsa-tag">Queue · FIFO</span>
+      </div>
+      {% if items %}
+        <ol class="notif-queue">
+          {% for n in items %}
+            <li>
+              <span class="notif-pos dsa">{% if loop.first %}FRONT{% elif loop.last %}REAR{% else %}{{ loop.index }}{% endif %}</span>
+              <a href="{{ n.link }}" class="notif-text">{{ n.text }}</a>
+              <span class="muted small">{{ n.time|ago }}</span>
+            </li>
+          {% endfor %}
+        </ol>
+        <p class="note dsa">New notifications join at the rear (enqueue). "Mark all read" removes them from the front, oldest first (dequeue).</p>
+      {% else %}
+        <div class="empty-state">
+          <p class="muted">You're all caught up.<span class="dsa"> The queue is empty.</span></p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Join{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="auth-card auth-card-wide">
+    <div class="brand brand-lg">Sangam</div>
+    <h1>Create your account</h1>
+    <p class="muted">Create your student profile. Others can view it once you join.</p>
+    <form method="post" class="form form-grid">
+      <label>Username<input type="text" name="username" required placeholder="e.g. lahari" pattern="[A-Za-z0-9_]+" title="Letters, numbers and _ only"></label>
+      <label>Password<input type="password" name="password" required></label>
+      <label class="span-2">Full name<input type="text" name="name" required placeholder="Your name"></label>
+      <label>Programme<input type="text" name="programme" placeholder="B.Tech CSE (AIML)"></label>
+      <label>Year
+        <select name="year">
+          <option>1</option><option>2</option><option selected>3</option><option>4</option>
+        </select>
+      </label>
+      <label class="span-2">Short bio<textarea name="bio" rows="2" placeholder="What are you building?"></textarea></label>
+      <label class="span-2">Skills <small>(separate with commas)</small><input type="text" name="skills" placeholder="Python, DSA, Flask"></label>
+      <button class="btn btn-primary btn-block span-2">Create account</button>
+    </form>
+    <p class="auth-switch">Already a member? <a href="/login">Log in</a></p>
+  </div>
+</section>
+{% endblock %}

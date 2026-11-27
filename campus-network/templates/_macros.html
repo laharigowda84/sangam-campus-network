@@ -1,0 +1,71 @@
+{# Small reusable pieces of HTML (Jinja "macros" work like functions). #}
+
+{# A round avatar with the user's initials. #}
+{% macro avatar(user, size="") %}
+  <a href="/profile/{{ user.username }}" class="avatar {{ size }} tone-{{ user.username|tone }}">{{ user.name|initials }}</a>
+{% endmacro %}
+
+{# The connect / pending / accept button, chosen from the relationship. #}
+{% macro relation_button(user, relation, small=true) %}
+  {% set sz = "btn-sm" if small else "" %}
+  {% if relation == "none" %}
+    <form action="/connect/{{ user.username }}" method="post"><button class="btn btn-primary {{ sz }}">Connect</button></form>
+  {% elif relation == "sent" %}
+    <form action="/cancel/{{ user.username }}" method="post"><button class="btn btn-soft {{ sz }}" title="Cancel request">Requested</button></form>
+  {% elif relation == "received" %}
+    <form action="/accept/{{ user.username }}" method="post"><button class="btn btn-amber {{ sz }}">Accept</button></form>
+  {% elif relation == "connected" %}
+    <span class="pill pill-teal">Connected</span>
+  {% endif %}
+{% endmacro %}
+
+{# One post, photo-first: header, picture (or a text card), actions, likes, caption. #}
+{% macro post_card(post, author, count, me) %}
+  {% set liked = me and me.username in post.likes %}
+  <article class="post-card" id="post-{{ post.id }}">
+    <header class="post-head">
+      {{ avatar(author) }}
+      <div class="post-meta">
+        <a href="/profile/{{ author.username }}" class="post-author">{{ author.name }}</a>
+        <span>{{ author.programme }} · {{ post.time|ago }}</span>
+      </div>
+      {% if me and me.username == post.author %}
+        <form action="/post/{{ post.id }}/delete" method="post" class="post-delete">
+          <button title="Delete post">
+            <svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>
+          </button>
+        </form>
+      {% endif %}
+    </header>
+
+    {% if post.image %}
+      <a href="/post/{{ post.id }}" class="post-image">
+        <img src="/static/uploads/{{ post.image }}" alt="Picture shared by {{ author.name }}" loading="lazy">
+      </a>
+    {% else %}
+      <a href="/post/{{ post.id }}" class="post-textcard">{{ post.text }}</a>
+    {% endif %}
+
+    <footer class="post-foot">
+      {# Like button: the post's "likes" dictionary tells us if I already liked it #}
+      <form action="/post/{{ post.id }}/like" method="post">
+        <button class="icon-btn like-btn {% if liked %}liked{% endif %}" title="{{ 'Unlike' if liked else 'Like' }}">
+          <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+        </button>
+      </form>
+      <a href="/post/{{ post.id }}" class="icon-btn" title="Comment">
+        <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg>
+      </a>
+      <a href="/post/{{ post.id }}" class="icon-btn" title="Open post">
+        <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </a>
+    </footer>
+    <p class="post-likes">{{ post.likes|length }} {{ "like" if post.likes|length == 1 else "likes" }}</p>
+    {% if post.image and post.text %}
+      <p class="post-caption"><a href="/profile/{{ author.username }}">{{ author.username }}</a> {{ post.text }}</p>
+    {% endif %}
+    <a href="/post/{{ post.id }}" class="post-comments">
+      {% if count == 0 %}Add a comment{% elif count == 1 %}View 1 comment{% else %}View all {{ count }} comments{% endif %}
+    </a>
+  </article>
+{% endmacro %}

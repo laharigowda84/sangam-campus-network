@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar, post_card %}
+{% block title %}Post{% endblock %}
+{% block content %}
+<section class="page">
+  <div class="container layout-narrow">
+    {{ post_card(post, user_of(post.author), thread|length, me) }}
+
+    <div class="panel thread-panel">
+      <div class="panel-head">
+        <h3>Discussion</h3>
+        <span class="dsa-tag">Tree · preorder traversal</span>
+      </div>
+
+      <form action="/post/{{ post.id }}/comment" method="post" class="comment-form">
+        {{ avatar(me) }}
+        <input type="text" name="text" placeholder="Write a comment..." required>
+        <button class="btn btn-primary btn-sm">Comment</button>
+      </form>
+
+      <!-- The comment tree, already flattened in PREORDER by the engine.
+           'depth' tells us how far to indent each reply. -->
+      <ul class="thread">
+        {% for item in thread %}
+          {% set c = item.comment %}
+          <li class="comment" style="--depth: {{ item.depth if item.depth < 5 else 5 }}">
+            {% for i in range(item.depth if item.depth < 5 else 5) %}<span class="rail" style="--i: {{ i }}"></span>{% endfor %}
+            <div class="comment-body">
+              {{ avatar(user_of(c.author), "avatar-sm") }}
+              <div class="comment-content">
+                <div class="comment-meta">
+                  <a href="/profile/{{ c.author }}">{{ user_of(c.author).name }}</a>
+                  <span>{{ c.time|ago }}</span>
+                  {% if item.depth > 0 %}<span class="depth-tag dsa">level {{ item.depth }}</span>{% endif %}
+                </div>
+                <p>{{ c.text }}</p>
+                <details class="reply-box">
+                  <summary>Reply</summary>
+                  <form action="/post/{{ post.id }}/comment" method="post">
+                    <input type="hidden" name="parent_id" value="{{ c.id }}">
+                    <input type="text" name="text" placeholder="Reply to {{ user_of(c.author).name }}..." required>
+                    <button class="btn btn-primary btn-sm">Reply</button>
+                  </form>
+                </details>
+              </div>
+            </div>
+          </li>
+        {% else %}
+          <li class="muted empty-thread">No comments yet. Start the discussion.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}

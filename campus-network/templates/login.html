@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<section class="auth">
+  <!-- Left: a small picture of what Sangam does -->
+  <aside class="auth-side">
+    <div class="auth-visual">
+      <div class="mock-post">
+        <div class="mock-head"><span class="avatar tone-3">KM</span><b>karan</b></div>
+        <div class="mock-image">Robot club demo day</div>
+        <p><b>3 likes</b> · View all 2 comments</p>
+      </div>
+      <div class="mock-chain">
+        <small>How you're connected</small>
+        <p>Amit → Riya → Karan → Neha</p>
+        <span class="badge badge-amber">3rd</span>
+      </div>
+    </div>
+    <h2>Share what you build. Find who builds with you.</h2>
+    <p>Sangam is the student network for Chanakya University.</p>
+    <p class="dsa">Logging in is one hash table lookup: your username jumps straight to its bucket, O(1) on average. Passwords are stored only as SHA-256 hashes.</p>
+  </aside>
+
+  <div class="auth-card">
+    <div class="brand brand-lg">Sangam</div>
+    <p class="muted">Log in to see what your network is building.</p>
+    <form method="post" class="form">
+      <label>Username<input type="text" name="username" required autofocus></label>
+      <label>Password<input type="password" name="password" required></label>
+      <button class="btn btn-primary btn-block">Log in</button>
+    </form>
+    <p class="auth-switch">New here? <a href="/signup">Create an account</a></p>
+    <p class="hint">Demo accounts: amit, riya, karan, neha … password <code>pass123</code></p>
+  </div>
+</section>
+{% endblock %}

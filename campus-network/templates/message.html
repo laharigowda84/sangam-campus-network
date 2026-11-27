@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="page">
+  <div class="container empty-state">
+    <h1>{{ title }}</h1>
+    <p class="muted">It may have been deleted, or the link is wrong.</p>
+    <a href="/feed" class="btn btn-primary">Back to feed</a>
+  </div>
+</section>
+{% endblock %}

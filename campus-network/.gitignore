@@ -1,0 +1,16 @@
+# Python cache files
+__pycache__/
+*.pyc
+
+# Live app data: each person makes their own with  python seed_data.py
+data/
+
+# Pictures people upload while using the app (keep the sample one)
+static/uploads/*
+!static/uploads/sample_robot.jpg
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

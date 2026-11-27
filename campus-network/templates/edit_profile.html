@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Edit profile{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="auth-card auth-card-wide">
+    <h1>Edit your profile</h1>
+    <p class="muted">Update how classmates see you.<span class="dsa"> Changing your name also updates the sorted search index.</span></p>
+    <form method="post" class="form form-grid">
+      <label class="span-2">Full name<input type="text" name="name" required value="{{ me.name }}"></label>
+      <label>Programme<input type="text" name="programme" value="{{ me.programme }}"></label>
+      <label>Year
+        <select name="year">
+          {% for y in ["1", "2", "3", "4"] %}<option {% if me.year == y %}selected{% endif %}>{{ y }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="span-2">Short bio<textarea name="bio" rows="3">{{ me.bio }}</textarea></label>
+      <label class="span-2">Skills <small>(separate with commas)</small><input type="text" name="skills" value="{{ me.skills|join(', ') }}"></label>
+      <button class="btn btn-primary btn-block span-2">Save changes</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
